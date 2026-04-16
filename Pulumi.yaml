@@ -1,0 +1,10 @@
+name: pulumi-web-app
+description: Serverless web app migrated from CloudFormation
+runtime:
+  name: nodejs
+  options:
+    packagemanager: npm
+config:
+  pulumi:tags:
+    value:
+      pulumi:template: aws-typescript

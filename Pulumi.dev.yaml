@@ -1,0 +1,6 @@
+environment:
+  - escProject/escEnvironment
+config:
+  aws-native:region: us-west-2
+  aws-native:autoNaming:
+    autoTrim: true
