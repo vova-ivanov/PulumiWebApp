@@ -389,6 +389,133 @@ const ApiGatewayInvokePermission = new aws_native.lambda.Permission(
 // Outputs
 // ---------------------------------------------------------------------------
 export const apiEndpoint = pulumi.interpolate`https://${AppApi.id}.execute-api.${region}.amazonaws.com/${environment}`;
+
+// ===========================================================================
+// Hello World — migrated from CloudFormation stack "cloudformation-hello-world"
+// ===========================================================================
+// These resources were originally managed by CloudFormation and are being
+// imported into Pulumi management. Each resource uses the CloudFormation
+// Logical ID as its Pulumi resource name to satisfy the cdk-importer convention.
+
+// ---------------------------------------------------------------------------
+// Hello World — IAM execution role
+// CloudFormation type: AWS::IAM::Role
+// Physical name: hello-world-role-dev
+// ---------------------------------------------------------------------------
+const helloLambdaExecutionRole = new aws_native.iam.Role(
+    "hello-world/LambdaExecutionRole",
+    {
+        roleName: "hello-world-role-dev",
+        assumeRolePolicyDocument: {
+            version: "2012-10-17",
+            statement: [
+                {
+                    effect: "Allow",
+                    principal: { service: "lambda.amazonaws.com" },
+                    action: "sts:AssumeRole",
+                },
+            ],
+        },
+        managedPolicyArns: [
+            "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+        ],
+    },
+    {
+        // Import the existing IAM role by its name.
+        import: "hello-world-role-dev",
+        ignoreChanges: [
+            "description",
+            "maxSessionDuration",
+            "path",
+        ],
+    },
+);
+
+// ---------------------------------------------------------------------------
+// Hello World — Lambda function
+// CloudFormation type: AWS::Lambda::Function
+// Physical name: hello-world-dev
+// ---------------------------------------------------------------------------
+const HelloFunction = new aws_native.lambda.Function(
+    "hello-world/HelloFunction",
+    {
+        functionName: "hello-world-dev",
+        runtime: "python3.12",
+        handler: "index.handler",
+        role: helloLambdaExecutionRole.arn,
+        memorySize: 128,
+        timeout: 3,
+        code: {
+            // The actual deployment package is managed outside Pulumi (via CFN).
+            // zipFile is write-only and cannot be read back; we ignore it on import.
+            zipFile: "# placeholder — see ignoreChanges",
+        },
+        tags: [{ key: "Environment", value: environment }],
+    },
+    {
+        // Import the existing Lambda function by its name.
+        import: "hello-world-dev",
+        ignoreChanges: [
+            "architectures",
+            "code",
+            "description",
+            "environment",
+            "ephemeralStorage",
+            "fileSystemConfigs",
+            "loggingConfig",
+            "packageType",
+            "recursiveLoop",
+            "runtimeManagementConfig",
+            "tracingConfig",
+            "tags",
+        ],
+    },
+);
+
+// ---------------------------------------------------------------------------
+// Hello World — Lambda Function URL
+// CloudFormation type: AWS::Lambda::Url
+// Physical ID: arn:aws:lambda:us-west-2:105014798514:function:hello-world-dev
+// ---------------------------------------------------------------------------
+const HelloFunctionUrl = new aws_native.lambda.Url(
+    "hello-world/HelloFunctionUrl",
+    {
+        targetFunctionArn: HelloFunction.arn,
+        authType: aws_native.lambda.UrlAuthType.None,
+    },
+    {
+        // Import the existing Function URL by the function ARN.
+        import: "arn:aws:lambda:us-west-2:105014798514:function:hello-world-dev",
+        ignoreChanges: ["invokeMode"],
+    },
+);
+
+// ---------------------------------------------------------------------------
+// Hello World — Lambda permission (allows public invocation via Function URL)
+// CloudFormation type: AWS::Lambda::Permission
+// Statement ID: cloudformation-hello-world-HelloFunctionUrlPermission-DK0VS3qGa98e
+// ---------------------------------------------------------------------------
+const HelloFunctionUrlPermission = new aws_native.lambda.Permission(
+    "hello-world/HelloFunctionUrlPermission",
+    {
+        action: "lambda:InvokeFunctionUrl",
+        functionName: HelloFunction.arn,
+        principal: "*",
+        // Restrict this permission to requests that come through the Function URL.
+        functionUrlAuthType: aws_native.lambda.PermissionFunctionUrlAuthType.None,
+    },
+    {
+        // Import the existing permission by its statement ID.
+        import: "cloudformation-hello-world-HelloFunctionUrlPermission-DK0VS3qGa98e",
+        ignoreChanges: ["functionName"],
+    },
+);
+
+// ---------------------------------------------------------------------------
+// Hello World — Outputs
+// ---------------------------------------------------------------------------
+export const helloFunctionName = HelloFunction.functionName;
+export const helloFunctionUrl = HelloFunctionUrl.functionUrl;
 export const itemsEndpoint = pulumi.interpolate`https://${AppApi.id}.execute-api.${region}.amazonaws.com/${environment}/items`;
 export const functionName = AppFunction.functionName;
 export const tableName = ItemsTable.tableName;
