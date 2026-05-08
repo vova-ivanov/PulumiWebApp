@@ -386,6 +386,20 @@ const ApiGatewayInvokePermission = new aws_native.lambda.Permission(
 );
 
 // ---------------------------------------------------------------------------
+// Observability — CloudWatch Log Group for the Lambda function
+// ---------------------------------------------------------------------------
+// Explicitly managing the log group gives us control over retention and
+// ensures logs are cleaned up when the stack is destroyed.
+const AppFunctionLogGroup = new aws_native.logs.LogGroup(
+    "AppFunctionLogGroup",
+    {
+        logGroupName: pulumi.interpolate`/aws/lambda/${AppFunction.functionName}`,
+        retentionInDays: 14,
+        tags: [{ key: "Environment", value: environment }],
+    },
+);
+
+// ---------------------------------------------------------------------------
 // Outputs
 // ---------------------------------------------------------------------------
 export const apiEndpoint = pulumi.interpolate`https://${AppApi.id}.execute-api.${region}.amazonaws.com/${environment}`;
